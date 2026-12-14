@@ -1,0 +1,37 @@
+
+name: Build Nihongo Jafar APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Extract project
+        run: |
+          unzip -q nihongo_master_source.zip -d appsrc
+          cp -R appsrc/. .
+
+      - run: flutter create --platforms=android --project-name=nihongo_jafar .
+      - run: flutter pub get
+      - run: flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nihongo-jafar-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+
