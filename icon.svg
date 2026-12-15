@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<rect width="512" height="512" rx="112" fill="#173b67"/>
-<circle cx="256" cy="256" r="176" fill="#fff" opacity=".10"/>
-<text x="256" y="240" text-anchor="middle" font-family="sans-serif" font-size="150" font-weight="700" fill="#fff">日</text>
-<text x="256" y="360" text-anchor="middle" font-family="sans-serif" font-size="66" font-weight="700" fill="#dcecff">JAFAR</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="100" fill="#173b67"/><text x="256" y="300" font-size="210" text-anchor="middle" fill="white" font-family="sans-serif">日</text></svg>
