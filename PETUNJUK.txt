@@ -1,7 +1,14 @@
-NIHONGO ジャファル v5.0
+Nihongo ジャファル v5.1
 
-Cara pasang/update: unggah SEMUA isi folder ini ke root repository GitHub Pages, timpa file lama. Pastikan index.html, manifest.webmanifest, sw.js, dan icon.svg berada langsung di root. Setelah deployment selesai, buka ulang situs di Chrome. Pada Android, pilih menu Chrome > Install app / Tambahkan ke layar utama.
+Perbaikan utama:
+- Menu Kanji, Kotoba, dan Bunpou kini membuka daftar kurikulum terpadu, bukan daftar flashcard lama yang terpisah.
+- Pemilih level N5–N1 dan pencarian dipakai bersama.
+- Jumlah data kurikulum: 38 Kanji + 38 Kotoba + 38 Bunpou per level.
+- Total data inti: 570 entri untuk N5–N1.
 
-Fitur: materi N5-N1, pusat belajar lintas level, flashcard, favorit, progres lokal, latihan kaiwa offline, text-to-speech Jepang (jika browser mendukung), kaiwa harian/kerja, Kansai-ben, CO2 welding, dokkai, kuis. Latihan kaiwa adalah contoh dialog offline, bukan AI online. Suara menggunakan fitur text-to-speech perangkat/browser.
-
-Catatan: kurikulum adalah materi belajar terkurasi, bukan daftar resmi lengkap yang diterbitkan JLPT. Progres dan favorit disimpan pada perangkat/browser yang digunakan.
+Cara pembaruan GitHub Pages:
+1. Ekstrak ZIP.
+2. Upload semua isi folder ini ke root repositori, timpa file lama.
+3. Commit ke branch main.
+4. Tunggu GitHub Pages selesai deploy.
+5. Tutup aplikasi/Chrome, buka kembali situs, lalu refresh.

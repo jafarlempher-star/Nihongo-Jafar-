@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#173b67"><title>Nihongo ジャファル — Paket Belajar N5–N1 v5.0</title>
+<meta name="theme-color" content="#173b67"><title>Nihongo ジャファル — Paket Belajar N5–N1 v5.1</title>
 <style>
 :root{--navy:#173b67;--blue:#2867a5;--pale:#edf4fb;--ink:#172536;--muted:#607086;--line:#dce5ef}
 *{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif}
@@ -22,10 +22,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 </style><link rel="manifest" href="./manifest.webmanifest">
 </head>
 <body>
-<header><h1>Nihongo ジャファル</h1><p>Paket belajar bahasa Jepang • JLPT N5–N1 • v5.0</p></header>
+<header><h1>Nihongo ジャファル</h1><p>Paket belajar bahasa Jepang • JLPT N5–N1 • v5.1</p></header>
 <main>
 <nav class="tabs">
-<button class="tab active" data-page="study">Belajar lengkap</button><button class="tab" data-page="practice">Latihan Kaiwa</button><button class="tab" data-page="favorites">Favorit</button><button class="tab" data-page="curriculum">Materi N5–N1</button><button class="tab" data-page="kanji">Kanji</button><button class="tab" data-page="kotoba">Kotoba</button><button class="tab" data-page="bunpou">Bunpou</button><button class="tab" data-page="kaiwa">Kaiwa</button><button class="tab" data-page="kansai">Kansai-ben</button><button class="tab" data-page="welding">CO₂ Welding</button><button class="tab" data-page="reading">Dokkai</button><button class="tab" data-page="jlpt">Latihan JLPT</button><button class="tab" data-page="quiz">Kuis</button>
+<button class="tab active" data-page="study">Belajar lengkap</button><button class="tab" data-page="practice">Latihan Kaiwa</button><button class="tab" data-page="favorites">Favorit</button><button class="tab" data-page="curriculum">Materi N5–N1</button><button class="tab" data-page="curriculum" data-type="kanji">Kanji</button><button class="tab" data-page="curriculum" data-type="kotoba">Kotoba</button><button class="tab" data-page="curriculum" data-type="bunpou">Bunpou</button><button class="tab" data-page="kaiwa">Kaiwa</button><button class="tab" data-page="kansai">Kansai-ben</button><button class="tab" data-page="welding">CO₂ Welding</button><button class="tab" data-page="reading">Dokkai</button><button class="tab" data-page="jlpt">Latihan JLPT</button><button class="tab" data-page="quiz">Kuis</button>
 </nav>
 
 <section id="study" class="panel page">
@@ -51,8 +51,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
  <p class="muted">Kartu yang disimpan dari Pusat Belajar muncul di sini.</p><div id="favoriteList"></div>
 </section>
 <section id="curriculum" class="panel page hidden">
- <div class="row"><strong>Materi Terpadu JLPT N5–N1</strong><span class="muted">Paket belajar terpadu v5.0</span></div>
- <p class="muted">Pilih tingkat dan kategori. Setiap entri memuat bacaan/romaji, arti, dan contoh. Cari kata atau pola dengan kolom pencarian.</p>
+ <div class="row"><strong>Materi Terpadu JLPT N5–N1</strong><span class="muted">Paket belajar terpadu v5.1</span></div>
+ <p class="muted">Pilih tingkat dan kategori. Menu Kanji, Kotoba, dan Bunpou di atas membuka daftar terpadu yang sama. Setiap entri memuat bacaan/romaji, arti, dan contoh. Cari kata atau pola dengan kolom pencarian.</p>
  <div class="row" style="margin:10px 0">
   <select id="curLevel" aria-label="Pilih level"><option>N5</option><option>N4</option><option>N3</option><option>N2</option><option>N1</option></select>
   <select id="curType" aria-label="Pilih kategori"><option value="kanji">Kanji</option><option value="kotoba">Kotoba</option><option value="bunpou">Bunpou</option></select>
@@ -569,6 +569,13 @@ function renderCurriculum(){
 }
 ['curLevel','curType','curSearch'].forEach(id=>document.getElementById(id).addEventListener(id==='curSearch'?'input':'change',renderCurriculum));
 renderCurriculum();
+// v5.1: menu Kanji/Kotoba/Bunpou memakai sumber kurikulum terpadu yang sama.
+document.querySelectorAll('.tab[data-type]').forEach(btn=>btn.addEventListener('click',()=>{
+ const type=btn.dataset.type;
+ document.getElementById('curType').value=type;
+ document.getElementById('curSearch').value='';
+ renderCurriculum();
+}));
 
 </script><script>
 // Nihongo Jafar v5.0: pusat belajar lintas level, progres, favorit, TTS, dan latihan dialog offline.
