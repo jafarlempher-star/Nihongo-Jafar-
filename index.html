@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173b67"><title>Nihongo ジャファル — Paket Belajar N5–N1 v2.1</title>
+<style>
+:root{--navy:#173b67;--blue:#2867a5;--pale:#edf4fb;--ink:#172536;--muted:#607086;--line:#dce5ef}
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif}
+header{background:linear-gradient(135deg,#173b67,#2867a5);color:white;padding:22px 18px}header h1{margin:0;font-size:23px}header p{margin:6px 0 0;color:#e1edfa;font-size:13px}
+main{max-width:700px;margin:auto;padding:15px}.tabs{display:flex;gap:7px;overflow:auto;padding-bottom:3px}
+.tab,.btn,.choice{font:inherit;border:1px solid var(--line);background:white;color:var(--ink);border-radius:12px;padding:10px 13px;cursor:pointer}
+.tab{white-space:nowrap}.tab.active,.btn.primary{background:var(--navy);border-color:var(--navy);color:white}
+.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:16px;margin-top:13px;box-shadow:0 5px 18px #173b6709}
+.row{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+select{font:inherit;border:1px solid var(--line);border-radius:10px;padding:9px;background:white}
+.muted,small{color:var(--muted)}.flash{min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--pale);border-radius:15px;padding:20px;margin:13px 0}
+.big{font-size:65px;line-height:1.2;color:var(--navy);font-weight:650}.meaning{font-size:20px;font-weight:650;margin-top:9px}.extra{margin-top:7px;color:var(--muted);line-height:1.55}
+.actions,.choices{display:flex;gap:8px;flex-wrap:wrap}.choice{flex:1 1 42%;text-align:left}.choice.correct{background:#eaf8f0;border-color:#39a66f}.choice.wrong{background:#fff0f0;border-color:#d45a5a}
+.feedback{font-weight:650;min-height:26px;margin-top:12px}.progress{height:7px;background:#e7edf4;border-radius:20px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;background:#3981bd;width:0}
+.hidden{display:none!important}.lesson{padding:13px 0;border-bottom:1px solid var(--line)}.lesson:last-child{border:0}.lesson h3{margin:0 0 5px;font-size:18px;color:var(--navy)}.example{background:var(--pale);padding:10px;border-radius:10px;margin-top:8px;line-height:1.6}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+</style>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nihongo Jafar">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<header><h1>Nihongo ジャファル</h1><p>Paket belajar bahasa Jepang • Materi inti JLPT N5 sampai N1</p></header>
+<main>
+<nav class="tabs">
+<button class="tab" data-page="curriculum">Materi N5–N1</button><button class="tab active" data-page="kanji">Kanji</button><button class="tab" data-page="kotoba">Kotoba</button><button class="tab" data-page="bunpou">Bunpou</button><button class="tab" data-page="kaiwa">Kaiwa</button><button class="tab" data-page="kansai">Kansai-ben</button><button class="tab" data-page="welding">CO₂ Welding</button><button class="tab" data-page="reading">Dokkai</button><button class="tab" data-page="jlpt">Latihan JLPT</button><button class="tab" data-page="quiz">Kuis</button>
+</nav>
+
+<section id="curriculum" class="panel page hidden">
+ <div class="row"><strong>Materi Terpadu JLPT N5–N1</strong><span class="muted">Paket inti v2.1</span></div>
+ <p class="muted">Pilih tingkat dan kategori. Setiap entri memuat bacaan/romaji, arti, dan contoh. Cari kata atau pola dengan kolom pencarian.</p>
+ <div class="row" style="margin:10px 0">
+  <select id="curLevel" aria-label="Pilih level"><option>N5</option><option>N4</option><option>N3</option><option>N2</option><option>N1</option></select>
+  <select id="curType" aria-label="Pilih kategori"><option value="kanji">Kanji</option><option value="kotoba">Kotoba</option><option value="bunpou">Bunpou</option></select>
+ </div>
+ <input id="curSearch" type="search" placeholder="Cari kanji, kosakata, pola, atau arti…" style="width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:10px">
+ <div id="curSummary" class="muted" style="margin:10px 0"></div>
+ <div id="curList"></div>
+</section>
+
+<section id="kanji" class="panel page">
+<div class="row"><strong>Flashcard Kanji N5 • 62 karakter</strong><span class="muted" id="kanjiCount"></span></div>
+<div class="flash"><div class="muted">Kanji</div><div class="big" id="kanjiFront"></div><div class="meaning hidden" id="kanjiMeaning"></div><div class="extra hidden" id="kanjiExtra"></div></div>
+<div class="actions"><button class="btn primary" id="kanjiReveal">Lihat arti</button><button class="btn" id="kanjiPrev">Sebelumnya</button><button class="btn" id="kanjiNext">Berikutnya</button></div>
+</section>
+<section id="kotoba" class="panel page hidden">
+<div class="row"><strong>Flashcard Kotoba N5</strong><span class="muted" id="kotobaCount"></span></div>
+<div class="flash"><div class="muted">Kosakata</div><div class="big" style="font-size:36px" id="kotobaFront"></div><div class="meaning hidden" id="kotobaMeaning"></div><div class="extra hidden" id="kotobaExtra"></div></div>
+<div class="actions"><button class="btn primary" id="kotobaReveal">Lihat arti</button><button class="btn" id="kotobaPrev">Sebelumnya</button><button class="btn" id="kotobaNext">Berikutnya</button></div>
+</section>
+<section id="bunpou" class="panel page hidden">
+<strong>Bunpou N5 — Tata bahasa dasar</strong>
+<p class="muted">Pelajari pola, arti, dan contoh kalimat.</p><div id="grammarList"></div>
+</section>
+
+<section id="kaiwa" class="panel page hidden">
+ <div class="row"><strong>Kaiwa sehari-hari & tempat kerja</strong>
+ <select id="kaiwaType"><option value="daily">Sehari-hari</option><option value="work">Pabrik / tempat kerja</option></select></div>
+ <p class="muted">Pilih ungkapan untuk melihat arti, romaji, dan contoh balasan.</p>
+ <div id="kaiwaList"></div>
+</section>
+
+
+<section id="kansai" class="panel page hidden">
+ <strong>Kansai-ben（関西弁）</strong>
+ <p class="muted">Ungkapan yang sering terdengar di Osaka. Bentuknya santai; gunakan bahasa sopan standar kepada atasan atau orang yang belum akrab.</p>
+ <div id="kansaiList"></div>
+</section>
+<section id="welding" class="panel page hidden">
+ <strong>Kosakata teknis CO₂ welding</strong>
+ <p class="muted">Istilah dasar di lingkungan pabrik. Sebutan bisa sedikit berbeda menurut perusahaan dan tempat kerja.</p>
+ <div id="weldingList"></div>
+</section>
+
+
+
+<section id="reading" class="panel page hidden">
+ <div class="row"><strong>Dokkai N5 — Latihan membaca</strong><span class="muted">5 bacaan pendek</span></div>
+ <p class="muted">Baca teks Jepang, lihat romaji dan arti, lalu jawab pertanyaannya.</p>
+ <select id="readingSelect" style="width:100%;margin:8px 0 12px">
+  <option value="0">Bacaan 1 — Perkenalan</option>
+  <option value="1">Bacaan 2 — Rutinitas pagi</option>
+  <option value="2">Bacaan 3 — Pergi bekerja</option>
+  <option value="3">Bacaan 4 — Hari libur</option>
+  <option value="4">Bacaan 5 — Belajar bahasa Jepang</option>
+ </select>
+ <article class="example" style="font-size:19px;line-height:1.9" id="readingText"></article>
+ <div class="actions" style="margin-top:10px"><button class="btn" id="readingRomaji">Tampilkan romaji</button><button class="btn" id="readingMeaning">Tampilkan arti</button></div>
+ <div class="example hidden" id="readingRomajiText"></div>
+ <div class="example hidden" id="readingMeaningText"></div>
+ <h3 style="margin-top:18px">Pertanyaan</h3>
+ <div id="readingQuestion"></div>
+ <div class="choices" id="readingChoices"></div>
+ <div class="feedback" id="readingFeedback"></div>
+</section>
+
+<section id="jlpt" class="panel page hidden">
+ <div class="row"><strong>Latihan JLPT N5</strong><span class="muted">45 soal dalam bank • 10 soal per sesi</span></div>
+ <p class="muted">Jawab soal. Pertanyaan yang salah akan muncul lagi setelah soal lainnya. Nilai sesi tersimpan di perangkat ini.</p>
+ <div class="progress"><span id="jlptBar"></span></div>
+ <div class="row"><small id="jlptCount">Soal 1</small><small id="jlptScore">Benar: 0</small></div>
+ <h2 id="jlptQuestion" style="font-size:22px;margin:18px 0 10px"></h2>
+ <div class="choices" id="jlptChoices"></div>
+ <div class="feedback" id="jlptFeedback"></div>
+ <div class="actions"><button class="btn primary" id="jlptNext" disabled>Berikutnya</button><button class="btn" id="jlptStartOver">Mulai ulang</button></div>
+ <div class="example" id="jlptResult" style="display:none"></div>
+ <div style="margin-top:18px"><strong>Riwayat nilai</strong><div id="jlptHistory" class="muted" style="margin-top:8px">Belum ada riwayat.</div></div>
+</section>
+
+<section id="quiz" class="panel page hidden">
+<div class="row"><strong>Latihan pilihan ganda</strong><select id="quizType"><option value="kanji">Kanji</option><option value="kotoba">Kotoba</option></select></div>
+<div class="progress"><span id="bar"></span></div><div class="row"><small id="qCount"></small><small id="score">Skor: 0</small></div>
+<h2 id="question" style="font-size:23px;margin:18px 0 10px"></h2><div class="choices" id="choices"></div><div class="feedback" id="feedback"></div>
+<div class="actions"><button class="btn primary" id="nextQ" disabled>Soal berikutnya</button><button class="btn" id="restart">Ulangi kuis</button></div>
+</section>
+<section class="panel"><strong>Catatan kurikulum</strong><p class="muted" style="margin-bottom:0">Materi terpadu N5–N1 adalah paket inti belajar yang disusun bertahap. JLPT tidak menerbitkan satu daftar resmi tunggal untuk seluruh kanji, kosakata, dan tata bahasa; karena itu daftar ini merupakan panduan belajar berlevel, bukan klaim daftar resmi yang mutlak lengkap. Materi akan terus diperluas dan ditinjau.</p></section>
+</main><footer>Nihongo ジャファル • がんばろう！</footer>
+<script>
+const kanji=[
+["日","Matahari / hari","にち・ひ (nichi / hi)","日本（にほん）= Jepang"],
+["月","Bulan","げつ・つき (getsu / tsuki)","月曜日（げつようび）= Senin"],
+["火","Api","か・ひ (ka / hi)","火曜日（かようび）= Selasa"],
+["水","Air","すい・みず (sui / mizu)","水曜日（すいようび）= Rabu"],
+["木","Pohon / kayu","もく・き (moku / ki)","木曜日（もくようび）= Kamis"],
+["金","Emas / uang","きん・かね (kin / kane)","お金（おかね）= uang"],
+["土","Tanah","ど・つち (do / tsuchi)","土曜日（どようび）= Sabtu"],
+["人","Orang","じん・ひと (jin / hito)","日本人（にほんじん）= orang Jepang"],
+["山","Gunung","さん・やま (san / yama)","富士山（ふじさん）= Gunung Fuji"],
+["川","Sungai","せん・かわ (sen / kawa)","川（かわ）= sungai"],
+["大","Besar","だい・おお (dai / oo)","大きい（おおきい）= besar"],
+["小","Kecil","しょう・ちい (shou / chii)","小さい（ちいさい）= kecil"],
+["中","Dalam / tengah","ちゅう・なか (chuu / naka)","中（なか）= di dalam"],
+["上","Atas","じょう・うえ (jou / ue)","上（うえ）= atas"],
+["下","Bawah","か・した (ka / shita)","下（した）= bawah"],
+["左","Kiri","さ・ひだり (sa / hidari)","左（ひだり）= kiri"],
+["右","Kanan","う・みぎ (u / migi)","右（みぎ）= kanan"],
+["口","Mulut","こう・くち (kou / kuchi)","入口（いりぐち）= pintu masuk"],
+["目","Mata","もく・め (moku / me)","目（め）= mata"],
+["耳","Telinga","じ・みみ (ji / mimi)","耳（みみ）= telinga"],
+["手","Tangan","しゅ・て (shu / te)","手（て）= tangan"],
+["足","Kaki","そく・あし (soku / ashi)","足（あし）= kaki"],
+["力","Tenaga / kekuatan","りょく・ちから (ryoku / chikara)","力（ちから）= kekuatan"],
+["女","Perempuan","じょ・おんな (jo / onna)","女の人（おんなのひと）= perempuan"],
+["男","Laki-laki","だん・おとこ (dan / otoko)","男の人（おとこのひと）= laki-laki"],
+["子","Anak","し・こ (shi / ko)","子ども（こども）= anak"],
+["母","Ibu","ぼ・はは (bo / haha)","母（はは）= ibu sendiri"],
+["父","Ayah","ふ・ちち (fu / chichi)","父（ちち）= ayah sendiri"],
+["年","Tahun","ねん・とし (nen / toshi)","今年（ことし）= tahun ini"],
+["今","Sekarang","こん・いま (kon / ima)","今（いま）= sekarang"],
+["時","Waktu / jam","じ・とき (ji / toki)","時間（じかん）= waktu"],
+["分","Menit / bagian","ふん・ぶん (fun / bun)","五分（ごふん）= lima menit"],
+["半","Setengah","はん (han)","三時半（さんじはん）= pukul setengah empat"],
+["先","Sebelum / depan","せん・さき (sen / saki)","先生（せんせい）= guru"],
+["生","Hidup / lahir","せい・い (sei / i)","学生（がくせい）= pelajar"],
+["学","Belajar","がく・まな (gaku / mana)","学校（がっこう）= sekolah"],
+["校","Sekolah","こう (kou)","学校（がっこう）= sekolah"],
+["本","Buku / asal","ほん (hon)","本（ほん）= buku"],
+["名","Nama","めい・な (mei / na)","名前（なまえ）= nama"],
+["白","Putih","はく・しろ (haku / shiro)","白い（しろい）= putih"],
+["天","Langit","てん (ten)","天気（てんき）= cuaca"],
+["気","Energi / perasaan","き (ki)","元気（げんき）= sehat/bersemangat"],
+["雨","Hujan","う・あめ (u / ame)","雨（あめ）= hujan"],
+["電","Listrik","でん (den)","電車（でんしゃ）= kereta listrik"],
+["車","Kendaraan / mobil","しゃ・くるま (sha / kuruma)","車（くるま）= mobil"],
+["語","Bahasa","ご (go)","日本語（にほんご）= bahasa Jepang"],
+["国","Negara","こく・くに (koku / kuni)","外国（がいこく）= negara asing"],
+["入","Masuk","にゅう・はい (nyuu / hai)","入口（いりぐち）= pintu masuk"],
+["出","Keluar","しゅつ・で (shutsu / de)","出口（でぐち）= pintu keluar"],
+["行","Pergi","こう・い (kou / i)","行く（いく）= pergi"],
+["来","Datang","らい・く (rai / ku)","来る（くる）= datang"],
+["食","Makan","しょく・た (shoku / ta)","食べる（たべる）= makan"],
+["飲","Minum","いん・の (in / no)","飲む（のむ）= minum"],
+["見","Melihat","けん・み (ken / mi)","見る（みる）= melihat"],
+["休","Istirahat","きゅう・やす (kyuu / yasu)","休む（やすむ）= istirahat"],
+["毎","Setiap","まい (mai)","毎日（まいにち）= setiap hari"],
+["東","Timur","とう・ひがし (tou / higashi)","東京（とうきょう）= Tokyo"],
+["西","Barat","せい・にし (sei / nishi)","西（にし）= barat"],
+["南","Selatan","なん・みなみ (nan / minami)","南（みなみ）= selatan"],
+["北","Utara","ほく・きた (hoku / kita)","北（きた）= utara"]].map(x=>({q:x[0],a:x[1],r:x[2],ex:x[3]}));
+const kotoba=[
+["水（みず）","Air","mizu","水を飲みます。= Saya minum air."],["学校（がっこう）","Sekolah","gakkou","学校へ行きます。= Pergi ke sekolah."],
+["先生（せんせい）","Guru","sensei","先生に聞きます。= Bertanya kepada guru."],["友達（ともだち）","Teman","tomodachi","友達と話します。= Berbicara dengan teman."],
+["今日（きょう）","Hari ini","kyou","今日は休みです。= Hari ini libur."],["明日（あした）","Besok","ashita","明日働きます。= Besok bekerja."],
+["仕事（しごと）","Pekerjaan","shigoto","仕事が終わりました。= Pekerjaan sudah selesai."],["会社（かいしゃ）","Perusahaan","kaisha","会社へ行きます。= Pergi ke perusahaan."],
+["食べる（たべる）","Makan","taberu","ご飯を食べます。= Makan nasi."],["見る（みる）","Melihat / menonton","miru","テレビを見ます。= Menonton TV."],
+["聞く（きく）","Mendengar / bertanya","kiku","音楽を聞きます。= Mendengarkan musik."],["話す（はなす）","Berbicara","hanasu","日本語を話します。= Berbicara bahasa Jepang."],
+["行く（いく）","Pergi","iku","会社へ行きます。= Pergi ke perusahaan."],["来る（くる）","Datang","kuru","友達が来ます。= Teman datang."],
+["帰る（かえる）","Pulang","kaeru","家に帰ります。= Pulang ke rumah."],["飲む（のむ）","Minum","nomu","水を飲みます。= Minum air."],
+["買う（かう）","Membeli","kau","パンを買います。= Membeli roti."],["読む（よむ）","Membaca","yomu","本を読みます。= Membaca buku."],
+["書く（かく）","Menulis","kaku","名前を書きます。= Menulis nama."],["休む（やすむ）","Istirahat / libur","yasumu","今日は休みます。= Hari ini saya istirahat."],
+["家（いえ）","Rumah","ie","家にいます。= Ada di rumah."],["駅（えき）","Stasiun","eki","駅で待ちます。= Menunggu di stasiun."],
+["電車（でんしゃ）","Kereta listrik","densha","電車に乗ります。= Naik kereta."],["車（くるま）","Mobil","kuruma","車を見ます。= Melihat mobil."],
+["時間（じかん）","Waktu / jam","jikan","時間があります。= Ada waktu."],["名前（なまえ）","Nama","namae","名前は何ですか。= Siapa nama kamu?"],
+["お金（おかね）","Uang","okane","お金がありません。= Tidak punya uang."],["本（ほん）","Buku","hon","本を読みます。= Membaca buku."],
+["食べ物（たべもの）","Makanan","tabemono","食べ物です。= Ini makanan."],["大丈夫（だいじょうぶ）","Tidak apa-apa / baik","daijoubu","大丈夫です。= Tidak apa-apa."]
+].filter(x=>x[0].trim()).map(x=>({q:x[0],a:x[1],r:x[2],ex:x[3]}));
+
+
+const grammar=[
+["～は～です","A adalah B","私はジャファルです。= Saya Jafar.","は dibaca wa saat menjadi penanda topik."],
+["～は～じゃありません","A bukan B","私は先生じゃありません。= Saya bukan guru.","Bentuk negatif kasual-sopan dari です."],
+["～か","Partikel pertanyaan","これは本ですか。= Apakah ini buku?","Tambahkan か di akhir kalimat."],
+["これ・それ・あれ","Ini / itu / itu di sana","これは水です。= Ini air.","これ dekat pembicara; それ dekat lawan bicara; あれ jauh dari keduanya."],
+["この・その・あの + kata benda","Benda ini / itu","この本は私のです。= Buku ini milik saya.","Harus diikuti kata benda."],
+["～の","Kepunyaan / penghubung kata benda","私の車です。= Mobil saya.","Menunjukkan kepemilikan atau hubungan."],
+["～も","Juga","私も行きます。= Saya juga pergi.","Menggantikan は atau が untuk arti 'juga'."],
+["～を","Penanda objek","水を飲みます。= Minum air.","を dibaca o."],
+["～に / ～へ","Tujuan / waktu tertentu","学校に行きます。= Pergi ke sekolah.","へ dibaca e; に sering menandai tujuan atau waktu."],
+["～で","Tempat berlangsungnya kegiatan / alat","会社で働きます。= Bekerja di perusahaan.","Menandai tempat suatu aktivitas."],
+["～と","Dengan / dan","友達と行きます。= Pergi dengan teman.","Menghubungkan kata benda atau teman melakukan kegiatan."],
+["～ません","Bentuk negatif sopan","肉を食べません。= Saya tidak makan daging.","Dipakai untuk menyatakan tidak melakukan sesuatu."]
+];
+const $=id=>document.getElementById(id);
+
+const kansaiItems = [
+ ["なんでやねん","Nande ya nen","Masa sih! / Kok begitu?","何を言っているの？（なにをいっているの？）","Nani o itte iru no?","Ungkapan reaksi bercanda atau heran."],
+ ["めっちゃ","Meccha","Sangat / banget","とても","Totemo","Contoh: めっちゃおいしい。= Enak banget."],
+ ["ほんま？","Honma?","Benarkah? / Serius?","本当？（ほんとう？）","Hontou?","Bentuk santai; versi lebih sopan: 本当ですか。"],
+ ["せやな","Seyana","Iya juga / benar ya","そうだね","Sou da ne","Ungkapan setuju dalam percakapan santai."],
+ ["知らん","Shiran","Tidak tahu","知らない（しらない）","Shiranai","Kasual dan bisa terdengar blak-blakan."],
+ ["あかん","Akan","Tidak boleh / tidak bisa / gawat","だめ","Dame","Contoh: それはあかん。= Itu tidak boleh."],
+ ["ええで","Ee de","Boleh / tidak masalah","いいよ","Ii yo","Ungkapan santai untuk memberi izin."],
+ ["おおきに","Ookini","Terima kasih","ありがとう","Arigatou","Ungkapan terima kasih khas Kansai; tidak seumum ありがとう dalam semua situasi."],
+ ["ほな、また","Hona, mata","Kalau begitu, sampai nanti","じゃあ、また","Jaa, mata","Ungkapan santai saat berpisah."],
+ ["何してんの？","Nani shiten no?","Lagi ngapain?","何をしているの？（なにをしているの？）","Nani o shite iru no?","Bentuk percakapan santai."]
+];
+const weldingItems = [
+ ["溶接（ようせつ）","Yousetsu","Pengelasan","溶接を始めます。= Saya mulai mengelas."],
+ ["CO₂溶接（シーオーツーようせつ）","Shii-oo-tsuu yousetsu","Pengelasan CO₂","CO₂溶接の作業です。= Ini pekerjaan las CO₂."],
+ ["半自動溶接（はんじどうようせつ）","Hanjidou yousetsu","Las semiotomatis","半自動溶接をします。= Saya melakukan las semiotomatis."],
+ ["溶接ワイヤー","Yousetsu waiyaa","Kawat las","ワイヤーを交換します。= Saya mengganti kawat las."],
+ ["トーチ","Toochi","Torch las","トーチを確認してください。= Tolong periksa torch."],
+ ["チップ","Chippu","Contact tip / ujung kontak","チップを交換します。= Saya mengganti contact tip."],
+ ["ノズル","Nozuru","Nozzle","ノズルを掃除します。= Saya membersihkan nozzle."],
+ ["スパッタ","Supatta","Percikan las / spatter","スパッタを取ります。= Saya membersihkan spatter."],
+ ["ビード","Biido","Manik / jalur las (weld bead)","ビードを確認してください。= Tolong periksa jalur las."],
+ ["溶接位置（ようせついち）","Yousetsu ichi","Posisi pengelasan","溶接位置がずれています。= Posisi las bergeser."],
+ ["脚長（きゃくちょう）","Kyakuchou","Panjang kaki las (fillet weld leg)","脚長を測ります。= Saya mengukur kaki las."],
+ ["溶接長（ようせつちょう）","Yousetsuchou","Panjang las","溶接長を確認します。= Saya memeriksa panjang las."],
+ ["治具（じぐ）","Jigu","Jig / fixture","治具に部品をセットします。= Saya memasang komponen pada jig."],
+ ["ナット","Natto","Mur / nut","ナットを溶接します。= Saya mengelas mur."],
+ ["部品（ぶひん）","Buhin","Komponen","部品を確認してください。= Tolong periksa komponennya."],
+ ["仮付け（かりづけ）","Karizuke","Las titik / tack weld","先に仮付けします。= Saya tack weld dahulu."],
+ ["歪み（ひずみ）","Hizumi","Distorsi / perubahan bentuk","溶接で歪みが出ました。= Muncul distorsi akibat pengelasan."],
+ ["溶接不良（ようせつふりょう）","Yousetsu furyou","Cacat / hasil las tidak baik","溶接不良がないか確認します。= Saya periksa apakah ada cacat las."],
+ ["保護面（ほごめん）","Hogomen","Pelindung wajah / welding shield","保護面を着けてください。= Tolong kenakan pelindung wajah."],
+ ["保護手袋（ほごてぶくろ）","Hogo tebukuro","Sarung tangan pelindung","保護手袋を使います。= Saya memakai sarung tangan pelindung."]
+];
+function renderStudyList(target, items, mode){
+ $(target).innerHTML = items.map((x,i)=> mode==="kansai"
+ ? `<article class="lesson"><h3>${i+1}. ${x[0]}</h3><div class="muted">${x[1]}</div><b>Arti:</b> ${x[2]}<div class="example"><b>Bahasa Jepang standar:</b><br>${x[3]}<br><small>${x[4]}</small><br>${x[5]}</div></article>`
+ : `<article class="lesson"><h3>${i+1}. ${x[0]}</h3><div class="muted">${x[1]}</div><b>Arti:</b> ${x[2]}<div class="example">${x[3]}</div></article>`
+ ).join("");
+}
+renderStudyList("kansaiList", kansaiItems, "kansai");
+renderStudyList("weldingList", weldingItems, "welding");
+
+
+const kaiwa={
+ daily:[
+ ["おはようございます。","Ohayou gozaimasu.","Selamat pagi.","おはようございます。今日もよろしくお願いします。","Ohayou gozaimasu. Kyou mo yoroshiku onegaishimasu.","Selamat pagi. Mohon kerja samanya hari ini juga."],
+ ["今、何をしていますか。","Ima, nani o shite imasu ka.","Sekarang sedang apa?","今、家にいます。","Ima, ie ni imasu.","Sekarang saya di rumah."],
+ ["ちょっと待ってください。","Chotto matte kudasai.","Tolong tunggu sebentar.","はい、わかりました。","Hai, wakarimashita.","Ya, saya mengerti."],
+ ["もう一度お願いします。","Mou ichido onegaishimasu.","Tolong sekali lagi.","はい、もう一度言います。","Hai, mou ichido iimasu.","Baik, saya ulangi sekali lagi."],
+ ["大丈夫ですか。","Daijoubu desu ka.","Apakah tidak apa-apa?","はい、大丈夫です。","Hai, daijoubu desu.","Ya, tidak apa-apa."],
+ ["どこに行きますか。","Doko ni ikimasu ka.","Mau pergi ke mana?","駅に行きます。","Eki ni ikimasu.","Saya pergi ke stasiun."],
+ ["いくらですか。","Ikura desu ka.","Berapa harganya?","千円です。","Sen-en desu.","Seribu yen."],
+ ["ありがとうございます。","Arigatou gozaimasu.","Terima kasih.","どういたしまして。","Dou itashimashite.","Sama-sama."],
+ ["すみません、よくわかりません。","Sumimasen, yoku wakarimasen.","Maaf, saya kurang mengerti.","ゆっくり説明します。","Yukkuri setsumei shimasu.","Saya jelaskan pelan-pelan."],
+ ["また後で連絡します。","Mata ato de renraku shimasu.","Nanti saya hubungi lagi.","はい、お願いします。","Hai, onegaishimasu.","Baik, saya tunggu."]
+ ],
+ work:[
+ ["お疲れ様です。","Otsukaresama desu.","Salam/sapaan sopan di tempat kerja.","お疲れ様です。","Otsukaresama desu.","Sapaan balasan yang umum."],
+ ["これはどこに置けばいいですか。","Kore wa doko ni okeba ii desu ka.","Ini harus diletakkan di mana?","そこに置いてください。","Soko ni oite kudasai.","Tolong letakkan di sana."],
+ ["確認してもらえますか。","Kakunin shite moraemasu ka.","Bisa tolong periksa?","はい、確認します。","Hai, kakunin shimasu.","Ya, saya periksa."],
+ ["作業が終わりました。","Sagyou ga owarimashita.","Pekerjaan sudah selesai.","お疲れ様でした。","Otsukaresama deshita.","Terima kasih atas pekerjaannya."],
+ ["少し手伝ってもらえますか。","Sukoshi tetsudatte moraemasu ka.","Bisa bantu sebentar?","いいですよ。","Ii desu yo.","Boleh."],
+ ["部品が合いません。","Buhin ga aimasen.","Komponennya tidak pas/cocok.","一度見せてください。","Ichido misete kudasai.","Coba perlihatkan sebentar."],
+ ["溶接の位置がずれています。","Yousetsu no ichi ga zurete imasu.","Posisi lasnya bergeser.","わかりました。確認します。","Wakarimashita. Kakunin shimasu.","Baik, saya periksa."],
+ ["このナットを溶接します。","Kono natto o yousetsu shimasu.","Saya akan mengelas mur ini.","お願いします。","Onegaishimasu.","Silakan."],
+ ["治具を確認してください。","Jigu o kakunin shite kudasai.","Tolong periksa jig/fixture.","はい、確認します。","Hai, kakunin shimasu.","Baik, saya periksa."],
+ ["作業を始めてもいいですか。","Sagyou o hajimete mo ii desu ka.","Boleh saya mulai bekerja?","はい、始めてください。","Hai, hajimete kudasai.","Ya, silakan mulai."],
+ ["ワイヤーがなくなりました。","Waiyaa ga nakunarimashita.","Kawat lasnya habis.","新しいワイヤーを持ってきます。","Atarashii waiyaa o motte kimasu.","Saya ambil kawat las yang baru."],
+ ["火花に気をつけてください。","Hibana ni ki o tsukete kudasai.","Hati-hati terhadap percikan api.","はい、気をつけます。","Hai, ki o tsukemasu.","Ya, saya akan berhati-hati."]
+ ]
+};
+function renderKaiwa(){
+ const list=kaiwa[$("kaiwaType").value];
+ $("kaiwaList").innerHTML=list.map((x,i)=>`<article class="lesson">
+ <h3>${i+1}. ${x[0]}</h3><div class="muted">${x[1]}</div><b>Arti:</b> ${x[2]}
+ <div class="example"><b>Contoh balasan:</b><br>${x[3]}<br><small>${x[4]}</small><br>${x[5]}</div>
+ </article>`).join("");
+}
+$("kaiwaType").onchange=renderKaiwa;
+renderKaiwa();
+
+
+let idx={kanji:0,kotoba:0},revealed={kanji:false,kotoba:false},qi=0,score=0,done=false;
+function renderCard(type){let arr=type==="kanji"?kanji:kotoba,i=idx[type],x=arr[i];$(type+"Front").textContent=x.q;$(type+"Meaning").textContent=x.a;$(type+"Extra").textContent=x.r+" • "+x.ex;$(type+"Meaning").classList.toggle("hidden",!revealed[type]);$(type+"Extra").classList.toggle("hidden",!revealed[type]);$(type+"Reveal").textContent=revealed[type]?"Sembunyikan arti":"Lihat arti";$(type+"Count").textContent=`${i+1} / ${arr.length}`;}
+["kanji","kotoba"].forEach(type=>{$(type+"Reveal").onclick=()=>{revealed[type]=!revealed[type];renderCard(type)};$(type+"Prev").onclick=()=>{idx[type]=(idx[type]-1+(type==="kanji"?kanji:kotoba).length)%(type==="kanji"?kanji:kotoba).length;revealed[type]=false;renderCard(type)};$(type+"Next").onclick=()=>{idx[type]=(idx[type]+1)%(type==="kanji"?kanji:kotoba).length;revealed[type]=false;renderCard(type)};renderCard(type)});
+$("grammarList").innerHTML=grammar.map((g,i)=>`<article class="lesson"><h3>${i+1}. ${g[0]}</h3><b>${g[1]}</b><div class="example">${g[2]}<br><small>${g[3]}</small></div></article>`).join("");
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("hidden",p.id!==b.dataset.page));});
+
+
+const readingData=[
+ {text:"わたしはジャファルです。インドネシアから来ました。今、日本で働いています。毎日、日本語を勉強します。",
+ romaji:"Watashi wa Jafar desu. Indoneshia kara kimashita. Ima, Nihon de hataraite imasu. Mainichi, Nihongo o benkyou shimasu.",
+ meaning:"Saya Jafar. Saya datang dari Indonesia. Sekarang saya bekerja di Jepang. Setiap hari saya belajar bahasa Jepang.",
+ q:"ジャファルさんは今どこで働いていますか。",opts:["インドネシア","日本","学校","駅"],a:"日本",why:"Teks menyebut 日本で働いています = bekerja di Jepang."},
+ {text:"毎朝六時に起きます。顔を洗って、朝ご飯を食べます。それから、会社へ行きます。",
+ romaji:"Maiasa roku-ji ni okimasu. Kao o aratte, asagohan o tabemasu. Sorekara, kaisha e ikimasu.",
+ meaning:"Setiap pagi saya bangun pukul enam. Saya mencuci muka dan sarapan. Setelah itu, pergi ke perusahaan.",
+ q:"何時に起きますか。",opts:["五時","六時","七時","八時"],a:"六時",why:"毎朝六時に起きます = setiap pagi bangun pukul enam."},
+ {text:"わたしは電車で会社へ行きます。会社は駅の近くにあります。仕事は八時から五時までです。",
+ romaji:"Watashi wa densha de kaisha e ikimasu. Kaisha wa eki no chikaku ni arimasu. Shigoto wa hachi-ji kara go-ji made desu.",
+ meaning:"Saya pergi ke perusahaan naik kereta. Perusahaan berada dekat stasiun. Jam kerja dari pukul delapan sampai pukul lima.",
+ q:"会社はどこにありますか。",opts:["山の中","駅の近く","家の中","学校の隣"],a:"駅の近く",why:"駅の近くにあります = berada dekat stasiun."},
+ {text:"日曜日は休みです。午前中、部屋を掃除します。午後、友達と買い物に行きます。",
+ romaji:"Nichiyoubi wa yasumi desu. Gozenchuu, heya o souji shimasu. Gogo, tomodachi to kaimono ni ikimasu.",
+ meaning:"Hari Minggu libur. Pada pagi hari saya membersihkan kamar. Sore hari pergi berbelanja bersama teman.",
+ q:"午後、何をしますか。",opts:["Bekerja","Tidur","Berbelanja dengan teman","Belajar di sekolah"],a:"Berbelanja dengan teman",why:"午後、友達と買い物に行きます = sore pergi berbelanja bersama teman."},
+ {text:"日本語は少し難しいです。でも、おもしろいです。毎晩三十分、漢字とことばを勉強します。",
+ romaji:"Nihongo wa sukoshi muzukashii desu. Demo, omoshiroi desu. Maiban sanjuppun, kanji to kotoba o benkyou shimasu.",
+ meaning:"Bahasa Jepang sedikit sulit. Tetapi menarik. Setiap malam saya belajar kanji dan kosakata selama 30 menit.",
+ q:"毎晩、何分勉強しますか。",opts:["十分","二十分","三十分","一時間"],a:"三十分",why:"毎晩三十分 = setiap malam selama 30 menit."}
+];
+let readingAnswered=false;
+function renderReading(){
+ const x=readingData[Number($("readingSelect").value)];
+ $("readingText").textContent=x.text;
+ $("readingRomajiText").textContent=x.romaji;
+ $("readingMeaningText").textContent=x.meaning;
+ $("readingRomajiText").classList.add("hidden");$("readingMeaningText").classList.add("hidden");
+ $("readingRomaji").textContent="Tampilkan romaji";$("readingMeaning").textContent="Tampilkan arti";
+ $("readingQuestion").textContent=x.q;$("readingChoices").innerHTML="";$("readingFeedback").textContent="";readingAnswered=false;
+ x.opts.forEach(opt=>{const b=document.createElement("button");b.className="choice";b.textContent=opt;b.onclick=()=>{
+  if(readingAnswered)return;readingAnswered=true;
+  document.querySelectorAll("#readingChoices .choice").forEach(c=>c.disabled=true);
+  b.classList.add(opt===x.a?"correct":"wrong");
+  $("readingFeedback").textContent=(opt===x.a?"Benar! ":"Belum tepat. ")+x.why;
+ };$("readingChoices").appendChild(b)});
+}
+$("readingSelect").onchange=renderReading;
+$("readingRomaji").onclick=()=>{$("readingRomajiText").classList.toggle("hidden");$("readingRomaji").textContent=$("readingRomajiText").classList.contains("hidden")?"Tampilkan romaji":"Sembunyikan romaji"};
+$("readingMeaning").onclick=()=>{$("readingMeaningText").classList.toggle("hidden");$("readingMeaning").textContent=$("readingMeaningText").classList.contains("hidden")?"Tampilkan arti":"Sembunyikan arti"};
+renderReading();
+
+// Latihan JLPT N5: sesi 10 soal, soal salah diulang, riwayat lokal di perangkat.
+const jlptBank = [
+ {q:"「水」の読み方はどれですか。",a:"みず",opts:["みず","ひ","やま","かわ"],why:"水（みず）= air."},
+ {q:"「学校」の意味は何ですか。",a:"Sekolah",opts:["Rumah","Sekolah","Stasiun","Perusahaan"],why:"学校（がっこう）= sekolah."},
+ {q:"「わたし ___ ジャファルです。」正しい助詞は？",a:"は",opts:["を","で","は","に"],why:"は menandai topik: 私はジャファルです。"},
+ {q:"「明日」の意味は何ですか。",a:"Besok",opts:["Kemarin","Hari ini","Besok","Pagi"],why:"明日（あした）= besok."},
+ {q:"「食べます」の意味は何ですか。",a:"Makan",opts:["Minum","Makan","Membaca","Pergi"],why:"食べます（たべます）= makan."},
+ {q:"「駅」は何ですか。",a:"Stasiun",opts:["Sekolah","Rumah sakit","Stasiun","Toko"],why:"駅（えき）= stasiun."},
+ {q:"「大きい」の反対はどれですか。",a:"小さい",opts:["高い","新しい","小さい","長い"],why:"大きい = besar; 小さい = kecil."},
+ {q:"「本を ___。」正しい動詞は？",a:"読みます",opts:["飲みます","読みます","聞きます","寝ます"],why:"本を読みます = membaca buku."},
+ {q:"「先生」の意味は何ですか。",a:"Guru",opts:["Teman","Guru","Murid","Dokter"],why:"先生（せんせい）= guru."},
+ {q:"「会社で働きます。」意味は？",a:"Bekerja di perusahaan",opts:["Pergi ke sekolah","Makan di rumah","Bekerja di perusahaan","Pulang dari stasiun"],why:"会社（かいしゃ）で働きます（はたらきます）= bekerja di perusahaan."},
+ {q:"「月曜日」は何曜日ですか。",a:"Senin",opts:["Minggu","Senin","Selasa","Jumat"],why:"月曜日（げつようび）= Senin."},
+ {q:"「ありがとう」の意味は？",a:"Terima kasih",opts:["Maaf","Selamat pagi","Terima kasih","Sampai jumpa"],why:"ありがとう = terima kasih."},
+ {q:"「行きます」の意味は？",a:"Pergi",opts:["Datang","Pulang","Pergi","Melihat"],why:"行きます（いきます）= pergi."},
+ {q:"「これは ___ です。」(Ini air)",a:"水",opts:["山","水","人","木"],why:"これは水です。= Ini air."},
+ {q:"「右」の意味は何ですか。",a:"Kanan",opts:["Kiri","Atas","Bawah","Kanan"],why:"右（みぎ）= kanan."}
+,
+
+ {q:"「人」の読み方はどれですか。",a:"ひと",opts:["ひと","くち","て","あし"],why:"人（ひと）= orang."},
+ {q:"「三人」の読み方はどれですか。",a:"さんにん",opts:["さんにん","みたり","さんじ","さんほん"],why:"三人（さんにん）= tiga orang."},
+ {q:"「毎日」の意味は何ですか。",a:"Setiap hari",opts:["Setiap minggu","Setiap hari","Setiap bulan","Setiap malam"],why:"毎日（まいにち）= setiap hari."},
+ {q:"「昨日」の意味は何ですか。",a:"Kemarin",opts:["Besok","Hari ini","Kemarin","Lusa"],why:"昨日（きのう）= kemarin."},
+ {q:"「今」の読み方はどれですか。",a:"いま",opts:["いま","あと","まえ","あした"],why:"今（いま）= sekarang."},
+ {q:"「午前九時」です。Jam berapa?",a:"09.00 pagi",opts:["09.00 pagi","09.00 malam","12.00 siang","07.00 pagi"],why:"午前（ごぜん）= sebelum tengah hari."},
+ {q:"「ここ」はどれですか。",a:"Di sini",opts:["Di sana","Di situ","Di sini","Di mana"],why:"ここ = di sini."},
+ {q:"「いくらですか。」artinya?",a:"Berapa harganya?",opts:["Di mana?","Siapa?","Berapa harganya?","Jam berapa?"],why:"いくらですか = berapa harganya?"},
+ {q:"「何人」の読み方は？",a:"なんにん",opts:["なんじ","なんにん","なにひと","なんほん"],why:"何人（なんにん）= berapa orang."},
+ {q:"「車」の意味は何ですか。",a:"Mobil",opts:["Sepeda","Kereta","Mobil","Pesawat"],why:"車（くるま）= mobil."},
+ {q:"「電車」の意味は何ですか。",a:"Kereta listrik",opts:["Bus","Kereta listrik","Kapal","Sepeda motor"],why:"電車（でんしゃ）= kereta listrik."},
+ {q:"「安い」の反対はどれですか。",a:"高い",opts:["低い","高い","小さい","古い"],why:"安い（やすい）= murah; 高い（たかい）= mahal/tinggi."},
+ {q:"「暑い」はどんな意味ですか。",a:"Panas (cuaca)",opts:["Dingin","Panas (cuaca)","Hangat","Sejuk"],why:"暑い（あつい） dipakai untuk cuaca panas."},
+ {q:"「寒い」の意味は何ですか。",a:"Dingin (cuaca)",opts:["Panas","Dingin (cuaca)","Lapar","Haus"],why:"寒い（さむい）= dingin untuk cuaca."},
+ {q:"「きれい ___ 部屋です。」正しい助詞は？",a:"な",opts:["の","な","を","に"],why:"きれい adalah na-adjective: きれいな部屋."},
+ {q:"「水を飲みます。」Apa yang diminum?",a:"Air",opts:["Teh","Air","Susu","Kopi"],why:"水（みず）を飲みます（のみます）= minum air."},
+ {q:"「テレビを見ます。」artinya?",a:"Menonton televisi",opts:["Membeli televisi","Menonton televisi","Memperbaiki televisi","Mendengar televisi"],why:"見る（みる）= melihat/menonton."},
+ {q:"「友達」の意味は何ですか。",a:"Teman",opts:["Keluarga","Teman","Guru","Tetangga"],why:"友達（ともだち）= teman."},
+ {q:"「家」の読み方はどれですか。",a:"いえ",opts:["いえ","みせ","へや","まち"],why:"家（いえ）= rumah."},
+ {q:"「母」の意味は何ですか。",a:"Ibu",opts:["Ayah","Ibu","Kakak laki-laki","Adik perempuan"],why:"母（はは）= ibu sendiri."},
+ {q:"「父」の意味は何ですか。",a:"Ayah",opts:["Ayah","Ibu","Anak","Kakek"],why:"父（ちち）= ayah sendiri."},
+ {q:"「おいしい」の意味は何ですか。",a:"Enak",opts:["Pedas","Asin","Enak","Pahit"],why:"おいしい = enak."},
+ {q:"「コーヒー ___ 飲みます。」正しい助詞は？",a:"を",opts:["は","が","を","へ"],why:"を menandai objek: コーヒーを飲みます."},
+ {q:"「学校へ行きます。」partikel へ menunjukkan apa?",a:"Arah/tujuan",opts:["Alat","Arah/tujuan","Tempat asal","Objek"],why:"へ menunjukkan arah atau tujuan pergi."},
+ {q:"「日本語が少しわかります。」artinya?",a:"Saya sedikit mengerti bahasa Jepang",opts:["Saya tidak suka Jepang","Saya sedikit mengerti bahasa Jepang","Saya belajar di Jepang","Saya bisa menulis kanji"],why:"少し（すこし）= sedikit; わかります = mengerti."},
+ {q:"「働きます」の読み方は？",a:"はたらきます",opts:["はたらきます","やすみます","つくります","およぎます"],why:"働きます（はたらきます）= bekerja."},
+ {q:"Pilih bentuk negatif sopan dari「行きます」.",a:"行きません",opts:["行きました","行きません","行って","行きたい"],why:"行きます → 行きません (tidak pergi)."},
+ {q:"Pilih bentuk lampau sopan dari「食べます」.",a:"食べました",opts:["食べません","食べます","食べました","食べて"],why:"食べます → 食べました (sudah makan)."},
+ {q:"「これは私の本です。」arti 私の adalah?",a:"Milik saya",opts:["Milik kamu","Milik saya","Milik guru","Milik teman"],why:"私（わたし）の = milik saya."},
+ {q:"「あまり食べません。」artinya?",a:"Tidak terlalu banyak makan",opts:["Sangat banyak makan","Tidak pernah minum","Tidak terlalu banyak makan","Sudah selesai makan"],why:"あまり + bentuk negatif = tidak terlalu/banyak."}
+
+];
+let jlptQueue=[], jlptPos=0, jlptCorrect=0, jlptAnswered=false, jlptWrong=[];
+function jlptHistoryRead(){try{return JSON.parse(localStorage.getItem("nihongoJafarJlptHistory")||"[]")}catch(e){return []}}
+function jlptHistoryRender(){
+ const h=jlptHistoryRead();
+ $("jlptHistory").innerHTML=h.length?h.slice(0,5).map((x,i)=>`<div style="padding:7px 0;border-bottom:1px solid var(--line)">${i+1}. ${x.date} — ${x.score}/${x.total} benar</div>`).join(""):"Belum ada riwayat.";
+}
+function jlptStart(){
+ jlptQueue=jlptBank.slice().sort(()=>Math.random()-.5).slice(0,10);
+ jlptPos=0;jlptCorrect=0;jlptAnswered=false;jlptWrong=[];
+ $("jlptResult").style.display="none";jlptDraw();
+}
+function jlptDraw(){
+ if(jlptPos>=jlptQueue.length){
+  $("jlptQuestion").textContent="Latihan selesai!";
+  $("jlptChoices").innerHTML="";
+  $("jlptFeedback").textContent=`Nilai kamu: ${jlptCorrect} dari 10.`;
+  $("jlptNext").disabled=true;$("jlptCount").textContent="Selesai";
+  $("jlptBar").style.width="100%";
+  const h=jlptHistoryRead();h.unshift({date:new Date().toLocaleDateString("id-ID"),score:jlptCorrect,total:10});
+  try{localStorage.setItem("nihongoJafarJlptHistory",JSON.stringify(h.slice(0,10)))}catch(e){}
+  $("jlptResult").style.display="block";
+  $("jlptResult").textContent=jlptWrong.length?`Soal yang tadi salah sudah dicoba ulang ${jlptWrong.length} kali. Terus berlatih ya!`:"Hebat! Tidak ada jawaban salah pada sesi ini.";
+  jlptHistoryRender();return;
+ }
+ jlptAnswered=false;const item=jlptQueue[jlptPos];
+ $("jlptQuestion").textContent=item.q;$("jlptChoices").innerHTML="";
+ item.opts.slice().sort(()=>Math.random()-.5).forEach(opt=>{
+  const b=document.createElement("button");b.className="choice";b.textContent=opt;
+  b.onclick=()=>jlptAnswer(b,opt===item.a,item);$("jlptChoices").appendChild(b);
+ });
+ $("jlptCount").textContent=`Soal ${jlptPos+1} dari ${jlptQueue.length}`;
+ $("jlptScore").textContent=`Benar: ${jlptCorrect}`;
+ $("jlptFeedback").textContent="";$("jlptNext").disabled=true;
+ $("jlptBar").style.width=`${jlptPos/jlptQueue.length*100}%`;
+}
+function jlptAnswer(btn,ok,item){
+ if(jlptAnswered)return;jlptAnswered=true;
+ document.querySelectorAll("#jlptChoices .choice").forEach(b=>b.disabled=true);
+ btn.classList.add(ok?"correct":"wrong");
+ if(ok){jlptCorrect++;$("jlptFeedback").textContent="Benar! "+item.why;}
+ else{
+  $("jlptFeedback").textContent="Belum tepat. "+item.why;
+  jlptWrong.push(item);
+  // Place missed item at the end, so it is practiced again.
+  jlptQueue.push(item);
+ }
+ $("jlptScore").textContent=`Benar: ${jlptCorrect}`;
+ $("jlptNext").disabled=false;
+}
+$("jlptNext").onclick=()=>{jlptPos++;jlptDraw()};
+$("jlptStartOver").onclick=jlptStart;
+jlptHistoryRender();
+
+function startQuiz(){qi=0;score=0;drawQuiz()}
+function drawQuiz(){let type=$("quizType").value,arr=type==="kanji"?kanji:kotoba;if(qi>=arr.length){$("question").textContent=`Selesai! Skor kamu ${score} dari ${arr.length}.`; $("choices").innerHTML="";$("feedback").textContent="お疲れさまでした！ Bagus, terus berlatih."; $("nextQ").disabled=true;$("qCount").textContent="Selesai";$("bar").style.width="100%";return}
+done=false;let item=arr[Math.floor(Math.random()*arr.length)],opts=[item,...arr.filter(x=>x!==item).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);
+$("question").textContent=`Apa arti ${item.q}?`;$("choices").innerHTML="";opts.forEach(o=>{let b=document.createElement("button");b.className="choice";b.textContent=o.a;b.onclick=()=>answer(b,o===item,item.a);$("choices").appendChild(b)});$("qCount").textContent=`Soal ${qi+1}`;$("score").textContent=`Skor: ${score}`;$("feedback").textContent="";$("nextQ").disabled=true;$("bar").style.width=`${qi/arr.length*100}%`;}
+function answer(btn,ok,correct){if(done)return;done=true;document.querySelectorAll(".choice").forEach(b=>b.disabled=true);btn.classList.add(ok?"correct":"wrong");if(ok){score++;$("feedback").textContent="Benar! よくできました！"}else{$("feedback").textContent="Belum tepat. Jawaban: "+correct}$("score").textContent=`Skor: ${score}`;$("nextQ").disabled=false}
+$("nextQ").onclick=()=>{qi++;drawQuiz()};$("restart").onclick=startQuiz;$("quizType").onchange=startQuiz;startQuiz();
+
+const curriculumData = {"N5": {"kanji": [["日", "ひ・にち", "hari; matahari", "日本（にほん）= Jepang"], ["月", "つき・げつ", "bulan", "月曜日（げつようび）= Senin"], ["火", "ひ・か", "api", "火山（かざん）= gunung berapi"], ["水", "みず・すい", "air", "水曜日（すいようび）= Rabu"], ["木", "き・もく", "pohon; kayu", "木曜日（もくようび）= Kamis"], ["金", "かね・きん", "uang; emas", "お金（おかね）= uang"], ["人", "ひと・じん", "orang", "日本人（にほんじん）= orang Jepang"], ["山", "やま・さん", "gunung", "富士山（ふじさん）= Gunung Fuji"], ["川", "かわ・せん", "sungai", "川（かわ）= sungai"], ["学", "がく・まなぶ", "belajar", "学校（がっこう）= sekolah"]], "kotoba": [["食べる（たべる）", "taberu", "makan", "毎朝パンを食べます。= Saya makan roti setiap pagi."], ["飲む（のむ）", "nomu", "minum", "水を飲みます。= Saya minum air."], ["学校（がっこう）", "gakkou", "sekolah", "学校へ行きます。= Pergi ke sekolah."], ["会社（かいしゃ）", "kaisha", "perusahaan", "会社で働きます。= Bekerja di perusahaan."], ["友達（ともだち）", "tomodachi", "teman", "友達と話します。= Berbicara dengan teman."], ["駅（えき）", "eki", "stasiun", "駅で待ちます。= Menunggu di stasiun."], ["時間（じかん）", "jikan", "waktu; jam", "時間があります。= Ada waktu."], ["大きい（おおきい）", "ookii", "besar", "大きい車です。= Mobil besar."], ["新しい（あたらしい）", "atarashii", "baru", "新しい本です。= Buku baru."], ["忙しい（いそがしい）", "isogashii", "sibuk", "今日は忙しいです。= Hari ini sibuk."]], "bunpou": [["N は N です", "Topik + は + kata benda + です", "Menyatakan identitas atau keadaan.", "私はジャファルです。= Saya Jafar."], ["N は N じゃありません", "Topik + は + bukan + kata benda", "Bentuk negatif sopan.", "これは水じゃありません。= Ini bukan air."], ["N を Vます", "Objek + を + kata kerja", "を menandai objek langsung.", "ご飯を食べます。= Makan nasi."], ["Tempat で Vます", "Tempat + で + aktivitas", "で menandai lokasi aktivitas.", "工場で働きます。= Bekerja di pabrik."], ["Tempat に います／あります", "Tempat + に + keberadaan", "に menunjukkan lokasi keberadaan.", "机の上に本があります。= Ada buku di atas meja."], ["Vてください", "Kata kerja bentuk て + ください", "Permintaan sopan.", "ゆっくり話してください。= Tolong bicara pelan-pelan."], ["Vてもいいです", "Bentuk て + もいいです", "Meminta/memberi izin.", "ここに座ってもいいです。= Boleh duduk di sini."], ["Vてはいけません", "Bentuk て + はいけません", "Larangan.", "ここで写真を撮ってはいけません。= Dilarang memotret di sini."], ["い-adj です／な-adj です", "Kata sifat + です", "Menyatakan sifat.", "この店は安いです。= Toko ini murah."], ["Vたいです", "Bentuk ます tanpa ます + たい", "Menyatakan keinginan sendiri.", "日本へ行きたいです。= Ingin pergi ke Jepang."]]}, "N4": {"kanji": [["会", "あう・かい", "bertemu; pertemuan", "会社（かいしゃ）= perusahaan"], ["同", "おなじ・どう", "sama", "同じ（おなじ）= sama"], ["事", "こと・じ", "hal; urusan", "仕事（しごと）= pekerjaan"], ["自", "じ・みずから", "diri sendiri", "自分（じぶん）= diri sendiri"], ["社", "しゃ", "perusahaan; kuil", "社員（しゃいん）= karyawan"], ["発", "はつ・はっ", "berangkat; mengeluarkan", "出発（しゅっぱつ）= keberangkatan"], ["者", "もの・しゃ", "orang; pelaku", "医者（いしゃ）= dokter"], ["地", "ち・じ", "tanah; daerah", "地下鉄（ちかてつ）= kereta bawah tanah"], ["業", "ぎょう", "usaha; pekerjaan", "授業（じゅぎょう）= pelajaran"], ["度", "ど・たび", "derajat; kali", "今度（こんど）= kali ini/berikutnya"]], "kotoba": [["必要（ひつよう）", "hitsuyou", "perlu; kebutuhan", "パスポートが必要です。= Paspor diperlukan."], ["経験（けいけん）", "keiken", "pengalaman", "経験があります。= Saya punya pengalaman."], ["準備（じゅんび）", "junbi", "persiapan", "仕事の準備をします。= Menyiapkan pekerjaan."], ["連絡（れんらく）", "renraku", "menghubungi; kabar", "着いたら連絡します。= Saya hubungi setelah tiba."], ["確認（かくにん）", "kakunin", "pemeriksaan; konfirmasi", "寸法を確認します。= Memeriksa ukuran."], ["故障（こしょう）", "koshou", "kerusakan; rusak", "機械が故障しました。= Mesin rusak."], ["間に合う（まにあう）", "maniau", "sempat; tepat waktu", "電車に間に合いました。= Sempat naik kereta."], ["片付ける（かたづける）", "katazukeru", "merapikan", "道具を片付けます。= Merapikan alat."], ["残業（ざんぎょう）", " zangyou", "lembur", "今日は残業があります。= Hari ini ada lembur."], ["場合（ばあい）", "baai", "kasus; keadaan", "雨の場合、休みです。= Kalau hujan, libur."]], "bunpou": [["Vたことがあります", "Pernah + kata kerja bentuk た", "Pengalaman pernah melakukan sesuatu.", "日本へ行ったことがあります。= Pernah pergi ke Jepang."], ["Vたり Vたりします", "Melakukan hal seperti A dan B", "Menyebut contoh aktivitas.", "休みの日は寝たり、買い物したりします。= Saat libur tidur, belanja, dan sebagainya."], ["Vながら", "Sambil + kata kerja", "Dua aktivitas bersamaan; subjek sama.", "音楽を聞きながら働きます。= Bekerja sambil mendengarkan musik."], ["普通形と思います", "Saya pikir bahwa…", "Menyatakan pendapat/perkiraan.", "明日は雨だと思います。= Saya pikir besok hujan."], ["Vてみます", "Mencoba melakukan", "Mencoba suatu tindakan.", "この方法を使ってみます。= Saya coba cara ini."], ["Vなければなりません", "Harus melakukan", "Kewajiban.", "早く起きなければなりません。= Harus bangun pagi."], ["Vなくてもいいです", "Tidak perlu melakukan", "Tidak wajib.", "今日は来なくてもいいです。= Hari ini tidak perlu datang."], ["N／普通形ので", "Karena; sebab", "Alasan dengan nuansa lebih halus.", "熱があるので、休みます。= Karena demam, saya istirahat."], ["可能形", "Bentuk potensial", "Menyatakan kemampuan/bisa.", "漢字が少し読めます。= Bisa membaca sedikit kanji."], ["Vておきます", "Melakukan terlebih dahulu", "Persiapan atau tindakan untuk nanti.", "先に予約しておきます。= Saya pesan lebih dulu."]]}, "N3": {"kanji": [["政", "せい・まつりごと", "politik; pemerintahan", "政治（せいじ）= politik"], ["議", "ぎ", "diskusi; rapat", "会議（かいぎ）= rapat"], ["民", "みん・たみ", "rakyat", "国民（こくみん）= warga negara"], ["連", "れん・つれる", "menghubungkan", "連絡（れんらく）= kontak"], ["対", "たい", "berhadapan; terhadap", "反対（はんたい）= menentang"], ["部", "ぶ", "bagian; departemen", "部品（ぶひん）= komponen"], ["合", "あう・ごう", "cocok; bergabung", "場合（ばあい）= keadaan"], ["定", "てい・さだめる", "menetapkan", "予定（よてい）= rencana"], ["決", "けつ・きめる", "memutuskan", "決定（けってい）= keputusan"], ["表", "ひょう・おもて", "permukaan; tabel", "発表（はっぴょう）= presentasi"]], "kotoba": [["影響（えいきょう）", "eikyou", "pengaruh", "天気は仕事に影響します。= Cuaca memengaruhi pekerjaan."], ["状況（じょうきょう）", "joukyou", "situasi; kondisi", "状況を説明してください。= Tolong jelaskan situasinya."], ["判断（はんだん）", "handan", "penilaian; keputusan", "自分で判断します。= Memutuskan sendiri."], ["比較（ひかく）", "hikaku", "perbandingan", "二つの方法を比較します。= Membandingkan dua cara."], ["増加（ぞうか）", "zouka", "peningkatan", "人口が増加しています。= Populasi meningkat."], ["減少（げんしょう）", "genshou", "penurunan", "事故が減少しました。= Kecelakaan berkurang."], ["適切（てきせつ）", "tekisetsu", "tepat; sesuai", "適切な方法を選びます。= Memilih cara yang tepat."], ["実際（じっさい）", "jissai", "kenyataannya; sebenarnya", "実際に使ってみます。= Mencobanya secara nyata."], ["余裕（よゆう）", "yoyuu", "kelonggaran; waktu luang", "時間に余裕があります。= Ada kelonggaran waktu."], ["断る（ことわる）", "kotowaru", "menolak", "丁寧に断りました。= Menolak dengan sopan."]], "bunpou": [["～ようにする", "Berusaha membiasakan agar…", "Menunjukkan usaha/kebiasaan yang disengaja.", "毎日漢字を読むようにしています。= Saya membiasakan membaca kanji setiap hari."], ["～ことになる", "Diputuskan bahwa…", "Keputusan/aturan dari luar diri pembicara.", "来月から新しい工場で働くことになりました。= Diputuskan mulai bekerja di pabrik baru bulan depan."], ["～ことにする", "Memutuskan untuk…", "Keputusan pribadi.", "毎朝勉強することにしました。= Saya memutuskan belajar setiap pagi."], ["～ば～ほど", "Semakin… semakin…", "Hubungan peningkatan dua keadaan.", "練習すればするほど上手になります。= Semakin berlatih semakin mahir."], ["～のに", "Padahal; meskipun", "Kontras dengan harapan.", "薬を飲んだのに、まだ痛いです。= Padahal sudah minum obat, masih sakit."], ["～おかげで", "Berkat…", "Sebab yang menghasilkan hal baik.", "先生のおかげで合格しました。= Berkat guru, saya lulus."], ["～せいで", "Gara-gara…", "Sebab bernuansa hasil buruk.", "雨のせいで遅れました。= Terlambat gara-gara hujan."], ["～ようになる", "Menjadi bisa/berubah sehingga…", "Perubahan kemampuan atau keadaan.", "日本語で話せるようになりました。= Jadi bisa berbicara bahasa Jepang."], ["～てしまう", "Terlanjur; selesai tanpa sengaja", "Penyelesaian atau penyesalan.", "財布を忘れてしまいました。= Saya telanjur lupa dompet."], ["～らしい", "Katanya; tampaknya khas…", "Informasi tidak langsung atau karakteristik.", "彼は来ないらしいです。= Katanya dia tidak datang."]]}, "N2": {"kanji": [["著", "ちょ・あらわす", "menulis; terkenal", "著者（ちょしゃ）= penulis"], ["権", "けん", "hak; wewenang", "権利（けんり）= hak"], ["義", "ぎ", "keadilan; makna", "正義（せいぎ）= keadilan"], ["準", "じゅん", "standar; persiapan", "基準（きじゅん）= standar"], ["備", "び・そなえる", "menyiapkan", "準備（じゅんび）= persiapan"], ["効", "こう・きく", "efektif; manfaat", "効果（こうか）= efek"], ["率", "りつ", "rasio; tingkat", "効率（こうりつ）= efisiensi"], ["確", "かく・たしか", "pasti; jelas", "確認（かくにん）= konfirmasi"], ["認", "にん・みとめる", "mengakui; mengenali", "認める（みとめる）= mengakui"], ["際", "さい・きわ", "kesempatan; saat", "実際（じっさい）= kenyataan"]], "kotoba": [["維持（いじ）", "iji", "pemeliharaan; mempertahankan", "品質を維持します。= Mempertahankan kualitas."], ["傾向（けいこう）", "keikou", "kecenderungan", "最近の傾向を調べます。= Meneliti tren terbaru."], ["範囲（はんい）", "han'i", "rentang; cakupan", "作業範囲を確認します。= Memeriksa cakupan kerja."], ["負担（ふたん）", "futan", "beban", "負担を減らします。= Mengurangi beban."], ["制度（せいど）", "seido", "sistem;制度", "新しい制度が始まりました。= Sistem baru dimulai."], ["対応（たいおう）", "taiou", "penanganan; respons", "問題に対応します。= Menangani masalah."], ["避ける（さける）", "sakeru", "menghindari", "危険を避けてください。= Tolong hindari bahaya."], ["伴う（ともなう）", "tomonau", "menyertai; mengiringi", "変更にはリスクが伴います。= Perubahan disertai risiko."], ["著しい（いちじるしい）", "ichijirushii", "sangat mencolok", "著しい変化がありました。= Ada perubahan mencolok."], ["妥当（だとう）", "datou", "wajar; pantas", "妥当な判断です。= Itu keputusan yang wajar."]], "bunpou": [["～にあたって", "Pada saat; dalam rangka", "Situasi penting sebagai kesempatan melakukan sesuatu.", "開始にあたって、説明します。= Dalam rangka memulai, saya akan menjelaskan."], ["～をめぐって", "Mengenai; seputar", "Topik yang menimbulkan diskusi/konflik.", "計画をめぐって議論しました。= Berdiskusi mengenai rencana."], ["～に応じて", "Sesuai dengan", "Menyesuaikan dengan kondisi/permintaan.", "経験に応じて仕事を任せます。= Pekerjaan diberikan sesuai pengalaman."], ["～一方だ", "Semakin terus…", "Perubahan satu arah yang berlanjut.", "物価は上がる一方です。= Harga terus naik."], ["～に違いない", "Pasti; tidak diragukan", "Kesimpulan kuat pembicara.", "彼はもう着いたに違いありません。= Dia pasti sudah tiba."], ["～わけではない", "Bukan berarti…", "Menyangkal kesimpulan umum.", "嫌いなわけではありません。= Bukan berarti saya tidak suka."], ["～ものの", "Walaupun… tetapi…", "Kontras antara fakta dan hasil.", "買ったものの、まだ使っていません。= Walaupun sudah membeli, belum dipakai."], ["～に限らず", "Tidak terbatas pada", "Cakupan bukan hanya satu hal.", "若者に限らず人気があります。= Populer bukan hanya di kalangan anak muda."], ["～ざるを得ない", "Terpaksa harus…", "Tidak ada pilihan selain melakukan.", "残業せざるを得ません。= Terpaksa harus lembur."], ["～かねない", "Bisa saja berakibat buruk", "Kemungkinan negatif.", "無理をすると事故になりかねません。= Memaksakan diri bisa menyebabkan kecelakaan."]]}, "N1": {"kanji": [["顕", "けん・あらわれる", "tampak jelas", "顕著（けんちょ）= mencolok"], ["懸", "けん・かける", "menggantung; mempertaruhkan", "懸念（けねん）= kekhawatiran"], ["措", "そ・おく", "menempatkan; mengambil tindakan", "措置（そち）= tindakan"], ["謄", "とう", "menyalin; menggandakan", "謄本（とうほん）= salinan resmi"], ["璧", "へき", "permata; dinding giok", "完璧（かんぺき）= sempurna"], ["憂", "ゆう・うれえる", "khawatir; kesedihan", "憂慮（ゆうりょ）= kecemasan"], ["賄", "わい・まかなう", "menyediakan; suap", "賄賂（わいろ）= suap"], ["毀", "き・こわす", "merusak", "毀損（きそん）= kerusakan"], ["遵", "じゅん", "mematuhi", "遵守（じゅんしゅ）= kepatuhan"], ["拠", "きょ・よる", "dasar; bukti", "根拠（こんきょ）= dasar/bukti"]], "kotoba": [["懸念（けねん）", "kenen", "kekhawatiran", "安全性への懸念が残っています。= Kekhawatiran terhadap keselamatan masih ada."], ["是正（ぜせい）", "zesei", "koreksi; perbaikan", "不具合を是正します。= Memperbaiki ketidaksesuaian."], ["遵守（じゅんしゅ）", "junshu", "kepatuhan; menaati", "規則を遵守してください。= Harap patuhi peraturan."], ["顕著（けんちょ）", "kencho", "menonjol; nyata", "改善の効果が顕著です。= Efek perbaikannya nyata."], ["妥協（だきょう）", "dakyou", "kompromi", "条件について妥協しました。= Berkompromi mengenai syarat."], ["脅威（きょうい）", "kyoui", "ancaman", "大きな脅威となります。= Menjadi ancaman besar."], ["遂行（すいこう）", "suikou", "pelaksanaan; menuntaskan", "任務を遂行します。= Menuntaskan tugas."], ["抜本的（ばっぽんてき）", "bapponteki", "mendasar; menyeluruh", "抜本的な改革が必要です。= Reformasi mendasar diperlukan."], ["緩和（かんわ）", "kanwa", "pelonggaran; mitigasi", "緊張を緩和します。= Meredakan ketegangan."], ["余儀なくされる（よぎなくされる）", "yoginaku sareru", "terpaksa; tidak punya pilihan", "計画の変更を余儀なくされました。= Terpaksa mengubah rencana."]], "bunpou": [["～いかんによって", "Bergantung pada", "Hasil ditentukan oleh suatu keadaan.", "結果いかんによって、方針を変えます。= Kebijakan berubah bergantung pada hasil."], ["～を禁じ得ない", "Tidak dapat menahan (perasaan)", "Perasaan kuat yang sulit ditahan.", "驚きを禁じ得ません。= Saya tidak dapat menyembunyikan keterkejutan."], ["～に即して", "Sesuai dengan; berdasarkan", "Berlandaskan fakta/aturan nyata.", "現状に即して判断します。= Menilai berdasarkan keadaan sebenarnya."], ["～と相まって", "Bersama dengan; berpadu dengan", "Dua faktor menghasilkan efek.", "努力と経験が相まって成功しました。= Usaha berpadu pengalaman menghasilkan kesuksesan."], ["～を余儀なくされる", "Terpaksa harus…", "Keadaan memaksa suatu tindakan.", "悪天候で中止を余儀なくされました。= Cuaca buruk memaksa pembatalan."], ["～にたえる", "Layak untuk; cukup kuat untuk", "Memenuhi standar atau tahan terhadap sesuatu.", "鑑賞にたえる作品です。= Karya yang layak diapresiasi."], ["～ならでは", "Hanya khas; keunikan yang hanya dimiliki", "Keistimewaan khusus suatu pihak/tempat.", "大阪ならではの味です。= Rasa khas Osaka."], ["～を皮切りに", "Dimulai dengan; sebagai awal", "Awal dari rangkaian kegiatan.", "大阪を皮切りに全国で開催します。= Dimulai dari Osaka, diadakan di seluruh negeri."], ["～べく", "Demi; dengan maksud untuk", "Tujuan formal/literer.", "問題を解決すべく話し合いました。= Berdiskusi demi menyelesaikan masalah."], ["～たりとも～ない", "Bahkan satu pun tidak", "Penegasan tidak ada satu pun pengecualian.", "一日たりとも無駄にできません。= Bahkan satu hari pun tidak boleh disia-siakan."]]}};
+
+// Materi tambahan v2.1: perluasan kosakata, kanji, dan bunpou per level.
+const curriculumExpansion = {"N5": {"kanji": [["上", "うえ・じょう", "atas; naik", "上（うえ）にあります。= Ada di atas."], ["下", "した・か", "bawah; turun", "下に置いてください。= Tolong letakkan di bawah."], ["中", "なか・ちゅう", "dalam; tengah", "箱の中にあります。= Ada di dalam kotak."], ["大", "おお・だい", "besar", "大きい犬がいます。= Ada anjing besar."], ["小", "ちい・しょう", "kecil", "小さい店です。= Toko kecil."]], "kotoba": [["行く（いく）", "iku", "pergi", "明日、会社へ行きます。= Besok pergi ke perusahaan."], ["来る（くる）", "kuru", "datang", "友達が来ます。= Teman datang."], ["見る（みる）", "miru", "melihat; menonton", "テレビを見ます。= Menonton televisi."], ["聞く（きく）", "kiku", "mendengar; bertanya", "先生に聞きます。= Bertanya kepada guru."], ["買う（かう）", "kau", "membeli", "水を買います。= Membeli air."]], "bunpou": [["N の N", "Kata benda 1 + の + kata benda 2", "Menunjukkan kepemilikan atau hubungan.", "これは私の本です。= Ini buku saya."], ["N も", "Kata benda + も", "Berarti juga.", "私も行きます。= Saya juga pergi."], ["N から N まで", "Dari … sampai …", "Menunjukkan rentang waktu atau tempat.", "９時から５時まで働きます。= Bekerja dari jam 9 sampai 5."], ["Vませんか", "Bentuk negatif sopan + か", "Mengajak seseorang dengan sopan.", "一緒に食べませんか。= Mau makan bersama?"], ["Vましょう", "Bentuk ます tanpa ます + ましょう", "Mengajak atau menyatakan mari melakukan.", "始めましょう。= Mari mulai."]]}, "N4": {"kanji": [["主", "しゅ・ぬし", "utama; pemilik", "主人（しゅじん）= tuan; suami."], ["意", "い", "niat; makna", "意味（いみ）= arti."], ["用", "よう・もちいる", "menggunakan; keperluan", "利用（りよう）= penggunaan."], ["度", "ど・たび", "derajat; frekuensi", "今度（こんど）= kali ini."], ["業", "ぎょう・わざ", "pekerjaan; usaha", "工業（こうぎょう）= industri."]], "kotoba": [["連れて行く（つれていく）", "tsurete iku", "mengajak/membawa seseorang pergi", "友達を病院へ連れて行きます。= Membawa teman ke rumah sakit."], ["間違える（まちがえる）", "machigaeru", "membuat kesalahan; keliru", "番号を間違えました。= Saya salah nomor."], ["申し込む（もうしこむ）", "moushikomu", "mendaftar; mengajukan", "試験に申し込みます。= Mendaftar ujian."], ["見つかる（みつかる）", "mitsukaru", "ditemukan", "財布が見つかりました。= Dompet ditemukan."], ["続ける（つづける）", "tsuzukeru", "melanjutkan", "日本語の勉強を続けます。= Melanjutkan belajar bahasa Jepang."]], "bunpou": [["Vる前に", "Sebelum melakukan V", "Menjelaskan tindakan yang dilakukan lebih dahulu.", "寝る前に歯を磨きます。= Sikat gigi sebelum tidur."], ["Vた後で", "Setelah melakukan V", "Menjelaskan urutan setelah tindakan selesai.", "仕事が終わった後で帰ります。= Pulang setelah pekerjaan selesai."], ["Vてから", "Setelah itu; sesudah melakukan", "Urutan tindakan dengan bentuk て.", "手を洗ってから食べます。= Makan setelah mencuci tangan."], ["～そうです（様態）", "Sepertinya akan; tampak", "Perkiraan berdasarkan penampilan.", "雨が降りそうです。= Sepertinya akan hujan."], ["～すぎる", "Terlalu…", "Menunjukkan sesuatu melewati batas wajar.", "食べすぎました。= Saya makan terlalu banyak."]]}, "N3": {"kanji": [["際", "さい・きわ", "saat; kesempatan", "実際（じっさい）= kenyataan."], ["機", "き", "mesin; kesempatan", "機械（きかい）= mesin."], ["関", "かん・せき", "hubungan; gerbang", "関係（かんけい）= hubungan."], ["係", "かかり・けい", "petugas; hubungan", "関係者（かんけいしゃ）= pihak terkait."], ["変", "へん・かわる", "berubah; aneh", "変更（へんこう）= perubahan."]], "kotoba": [["見直す（みなおす）", "minaosu", "meninjau ulang; memperbaiki", "作業方法を見直します。= Meninjau ulang metode kerja."], ["取り替える（とりかえる）", "torikaeru", "mengganti", "部品を取り替えます。= Mengganti komponen."], ["間違い（まちがい）", "machigai", "kesalahan", "書類に間違いがあります。= Ada kesalahan pada dokumen."], ["納得（なっとく）", "nattoku", "memahami dan menerima", "説明を聞いて納得しました。= Setelah mendengar penjelasan, saya paham dan menerima."], ["工夫（くふう）", "kufuu", "akal/cara kreatif; upaya", "時間を節約する工夫をします。= Mencari cara menghemat waktu."]], "bunpou": [["～たびに", "Setiap kali…", "Peristiwa yang berulang setiap ada pemicu.", "この歌を聞くたびに思い出します。= Setiap mendengar lagu ini, saya teringat."], ["～最中に", "Tepat ketika sedang…", "Suatu kejadian berlangsung di tengah aktivitas.", "食事の最中に電話が来ました。= Telepon datang saat sedang makan."], ["～ばかり", "Baru saja…", "Menunjukkan tindakan yang baru selesai.", "今、帰ってきたばかりです。= Baru saja pulang."], ["～わけがない", "Tidak mungkin…", "Penolakan kuat bahwa sesuatu mungkin terjadi.", "彼が忘れるわけがありません。= Tidak mungkin dia lupa."], ["～に対して", "Terhadap; sedangkan", "Menunjukkan sasaran atau perbandingan.", "お客様に対して丁寧に話します。= Berbicara sopan kepada pelanggan."]]}, "N2": {"kanji": [["論", "ろん", "teori; pendapat", "議論（ぎろん）= diskusi."], ["証", "しょう・あかし", "bukti; sertifikat", "証明（しょうめい）= pembuktian."], ["評", "ひょう", "penilaian", "評価（ひょうか）= evaluasi."], ["導", "どう・みちびく", "membimbing; memimpin", "指導（しどう）= bimbingan."], ["築", "ちく・きずく", "membangun", "建築（けんちく）= konstruksi."]], "kotoba": [["見込み（みこみ）", "mikomi", "prospek; perkiraan", "完成の見込みがあります。= Ada perkiraan akan selesai."], ["促進（そくしん）", "sokushin", "promosi; percepatan", "改善を促進します。= Mempercepat perbaikan."], ["把握（はあく）", "haaku", "memahami; menangkap situasi", "全体の状況を把握します。= Memahami situasi keseluruhan."], ["根拠（こんきょ）", "konkyo", "dasar; alasan/bukti", "根拠を示してください。= Tolong tunjukkan dasarnya."], ["省略（しょうりゃく）", "shouryaku", "penghilangan; penyingkatan", "説明の一部を省略します。= Menyingkat sebagian penjelasan."]], "bunpou": [["～に基づいて", "Berdasarkan…", "Menunjukkan dasar berupa data, aturan, atau fakta.", "データに基づいて判断します。= Menilai berdasarkan data."], ["～に伴って", "Seiring dengan…", "Perubahan yang terjadi bersamaan.", "人口の増加に伴って、問題も増えました。= Seiring populasi meningkat, masalah juga bertambah."], ["～に関して", "Mengenai; berkenaan dengan", "Topik formal yang menjadi fokus.", "契約に関して質問があります。= Ada pertanyaan mengenai kontrak."], ["～とは限らない", "Belum tentu…", "Menyatakan bahwa sesuatu tidak selalu benar.", "高ければ良いとは限りません。= Mahal belum tentu bagus."], ["～上で", "Setelah; dalam hal…", "Urutan setelah pemeriksaan atau sudut pandang.", "内容を確認した上で、署名してください。= Tanda tangan setelah memeriksa isinya."]]}, "N1": {"kanji": [["弊", "へい", "kerugian; kelemahan", "弊害（へいがい）= dampak buruk."], ["勘", "かん", "intuisi", "勘違い（かんちがい）= salah paham."], ["隔", "かく・へだてる", "memisahkan; jarak", "隔離（かくり）= isolasi."], ["斉", "せい", "seragam; bersama", "一斉（いっせい）= serentak."], ["賜", "し・たまわる", "menerima anugerah", "賜る（たまわる）= menerima (hormat)."]], "kotoba": [["一概に（いちがいに）", "ichigai ni", "secara menyamaratakan", "一概に悪いとは言えません。= Tidak bisa langsung dikatakan buruk secara umum."], ["是非（ぜひ）", "zehi", "baik-buruk; mohon/harus", "是非ご参加ください。= Mohon ikut serta."], ["著しく（いちじるしく）", "ichijirushiku", "secara mencolok", "品質が著しく向上しました。= Kualitas meningkat secara mencolok."], ["甚だしい（はなはだしい）", "hanahadashii", "sangat; luar biasa (sering negatif)", "損害は甚だしいです。= Kerugiannya sangat besar."], ["余地（よち）", "yochi", "ruang; kemungkinan", "改善の余地があります。= Masih ada ruang untuk perbaikan."]], "bunpou": [["～にかたくない", "Tidak sulit untuk… (membayangkan)", "Digunakan untuk sesuatu yang mudah dibayangkan atau dipahami.", "苦労は想像にかたくありません。= Kesulitannya tidak sulit dibayangkan."], ["～をものともせず", "Tanpa gentar oleh…", "Tetap bertindak meskipun ada hambatan.", "彼は批判をものともせず進みました。= Dia terus maju tanpa gentar oleh kritik."], ["～にひきかえ", "Berbeda sekali dengan…", "Membandingkan dua hal yang kontras.", "兄にひきかえ、弟は静かです。= Berbeda dengan kakaknya, adiknya pendiam."], ["～といえども", "Sekalipun…", "Menegaskan bahwa pengecualian tidak berlaku meskipun status tertentu.", "専門家といえども間違えることがあります。= Sekalipun ahli, kadang bisa salah."], ["～をおいてほかにない", "Tidak ada selain…", "Menegaskan satu-satunya pilihan atau orang yang sesuai.", "この仕事は彼をおいてほかにいません。= Tidak ada orang lain selain dia untuk pekerjaan ini."]]}};
+Object.keys(curriculumExpansion).forEach(level => Object.keys(curriculumExpansion[level]).forEach(type => curriculumData[level][type].push(...curriculumExpansion[level][type])));
+
+function renderCurriculum(){
+ const level=document.getElementById('curLevel').value;
+ const type=document.getElementById('curType').value;
+ const q=document.getElementById('curSearch').value.trim().toLowerCase();
+ const items=curriculumData[level][type].filter(x=>x.join(' ').toLowerCase().includes(q));
+ document.getElementById('curSummary').textContent=`${level} • ${type.toUpperCase()} • ${items.length} materi ditampilkan`;
+ const list=document.getElementById('curList');
+ if(!items.length){list.innerHTML='<p class="muted">Tidak ada materi yang cocok dengan pencarian.</p>';return;}
+ list.innerHTML=items.map((x,i)=>{
+   if(type==='kanji') return `<article class="lesson"><h3>${i+1}. ${x[0]}</h3><div class="muted">${x[1]}</div><b>Arti:</b> ${x[2]}<div class="example">${x[3]}</div></article>`;
+   if(type==='kotoba') return `<article class="lesson"><h3>${i+1}. ${x[0]}</h3><div class="muted">${x[1]}</div><b>Arti:</b> ${x[2]}<div class="example">${x[3]}</div></article>`;
+   return `<article class="lesson"><h3>${i+1}. ${x[0]}</h3><b>Penjelasan:</b> ${x[1]}<div class="muted" style="margin-top:5px">${x[2]}</div><div class="example">${x[3]}</div></article>`;
+ }).join('');
+}
+['curLevel','curType','curSearch'].forEach(id=>document.getElementById(id).addEventListener(id==='curSearch'?'input':'change',renderCurriculum));
+renderCurriculum();
+
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(err => console.warn("Offline mode registration:", err));
+  });
+}
+</script>
+</body></html>

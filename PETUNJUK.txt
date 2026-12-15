@@ -1,0 +1,16 @@
+NIHONGO ジャファル v2.1 — Android PWA package
+
+Files:
+- index.html: existing learning app
+- manifest.webmanifest: installable app metadata
+- sw.js: offline cache service worker
+- icon.svg: app icon
+
+Install on Samsung:
+1. Host these files together on an HTTPS static website (service workers do not run from file://).
+2. Open the HTTPS address in Chrome on the Samsung phone.
+3. Open Chrome menu (⋮) and choose "Install app" or "Add to Home screen".
+4. Launch "Nihongo Jafar" from the home screen.
+
+Important:
+This is an installable web-app package, not a compiled APK. A real APK still requires an Android build environment or a trusted PWA-to-APK packaging/build service. The app's learning data is a curated starter set, not an exhaustive official JLPT list.
