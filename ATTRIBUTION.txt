@@ -1,0 +1,3 @@
+OpenJLPT source: https://github.com/evanclan/OpenJLPT
+Dataset license: CC BY-SA 4.0. Review the current upstream NOTICE.md and comply with attribution and share-alike terms before redistributing bundled data.
+JLPT levels are community approximations.

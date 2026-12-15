@@ -1,9 +1,9 @@
 {
-  "name": "Nihongo ジャファル v5.1",
+  "name": "Nihongo ジャファル",
   "short_name": "Nihongo Jafar",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f4f7fb",
-  "theme_color": "#173b67",
-  "description": "Aplikasi belajar bahasa Jepang JLPT N5 sampai N1 untuk penutur Indonesia."
+  "background_color": "#f3f6fa",
+  "theme_color": "#123b63",
+  "icons": []
 }
